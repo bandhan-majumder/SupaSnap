@@ -2,15 +2,6 @@
 
 <div align="center"> <img src="assets/screens/icon.png" width="120" /> <h3>SupaSnap</h3> <p> A snap-sharing app built with Expo (React Native) and Supabase.<br/> Capture photos/videos with filters and share instantly with friends.<br/> Supports i18n based on device language. </p> </div>
 
-### App Demo
-<div align="center"> <img src="assets/supasnap.gif" width="300" />
-
-<br/>
-
-#### note: demo is also available [here](https://www.bandhanmajumder.com/) at the projects preview section
-
- </div>
-
 ## Screens
 
 ### Auth & Onboarding screen
