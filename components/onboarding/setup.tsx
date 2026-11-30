@@ -66,7 +66,7 @@ export default function UsernameSetup({ onComplete, isDark }: UsernameSetupProps
             <Text style={[styles.heading, { color: theme.text }]}>
               {t("onboarding.pickUsername")}
             </Text>
-            <Text style={[styles.subheading, { color: isDark ? "#555" : "#bbb" }]}>
+            <Text style={[styles.subheading, { color: theme.secondaryText }]}>
               {t("onboarding.usernameHelper")}
             </Text>
           </View>
@@ -82,11 +82,11 @@ export default function UsernameSetup({ onComplete, isDark }: UsernameSetupProps
                 : "transparent",
             },
           ]}>
-            <Text style={[styles.prefix, { color: isDark ? "#444" : "#bbb" }]}>@</Text>
+            <Text style={[styles.prefix, { color: theme.secondaryText }]}>@</Text>
             <TextInput
               style={[styles.input, { color: theme.text }]}
               placeholder={t("onboarding.yourUsername")}
-              placeholderTextColor={isDark ? "#3a3a3a" : "#c0c0c0"}
+              placeholderTextColor={theme.secondaryText}
               value={username}
               onChangeText={(text) => {
                 setUsername(text);
@@ -100,14 +100,14 @@ export default function UsernameSetup({ onComplete, isDark }: UsernameSetupProps
               onSubmitEditing={handleSaveUsername}
             />
             {isReady && !inputError && (
-              <Ionicons name="checkmark-circle" size={18} color={theme.tint} />
+              <Ionicons name="checkmark-circle" size={18} color={theme.accentText} />
             )}
           </View>
 
           {inputError ? (
             <Text style={styles.errorText}>{inputError}</Text>
           ) : (
-            <Text style={[styles.helperText, { color: isDark ? "#3a3a3a" : "#c8c8c8" }]}>
+            <Text style={[styles.helperText, { color: theme.secondaryText }]}>
               {t("onboarding.lettersNumbersUnderscores")}
             </Text>
           )}
@@ -118,7 +118,7 @@ export default function UsernameSetup({ onComplete, isDark }: UsernameSetupProps
             style={[
               styles.button,
               { backgroundColor: isReady ? '#D8B38A' : isDark ? "#1a1a1a" : "#eef0f5" },
-              (saving || !isReady) && { opacity: 0.5 },
+              saving && { opacity: 0.5 },
             ]}
             onPress={handleSaveUsername}
             disabled={saving || !isReady}
@@ -127,7 +127,7 @@ export default function UsernameSetup({ onComplete, isDark }: UsernameSetupProps
             {saving ? (
               <ActivityIndicator size="small" color="#000" />
             ) : (
-              <Text style={[styles.buttonText, { color: isReady ? "#000" : isDark ? "#333" : "#bbb" }]}>
+              <Text style={[styles.buttonText, { color: isReady ? "#000" : theme.secondaryText }]}>
                 {t("onboarding.continue")}
               </Text>
             )}

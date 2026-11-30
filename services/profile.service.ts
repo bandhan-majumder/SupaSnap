@@ -13,17 +13,6 @@ export const fetchProfileById = async (userId: string): Promise<Profile | null> 
   return data ?? null;
 };
 
-export const fetchAllProfiles = async (): Promise<Profile[]> => {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, username, full_name, avatar_url, updated_at")
-    .order("full_name", { ascending: true })
-    .returns<Profile[]>();
-
-  if (error) throw error;
-  return data ?? [];
-};
-
 export const fetchProfileByUsername = async (
   username: string,
 ): Promise<Profile | null> => {

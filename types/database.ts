@@ -175,6 +175,7 @@ export type Database = {
     }
     Functions: {
       is_room_participant: { Args: { p_room_id: string }; Returns: boolean }
+      start_direct_chat: { Args: { p_participant_id: string }; Returns: string }
     }
     Enums: {
       media_type: "video" | "image"

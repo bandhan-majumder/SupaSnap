@@ -30,7 +30,7 @@ export default function IconButton({
       onPress={onPress}
       style={[
         {
-          backgroundColor: "#00000050",
+          backgroundColor: "rgba(0, 0, 0, 0.65)",
           padding: CONTAINER_PADDING,
           borderRadius: (CONTAINER_WIDTH + CONTAINER_PADDING * 2) / 2,
           width: CONTAINER_WIDTH,
@@ -43,7 +43,8 @@ export default function IconButton({
       {Platform.OS === "ios" ? (
         <SymbolView
           name={iosName}
-          type="hierarchical"
+          tintColor="white"
+          type="monochrome"
           size={ICON_SIZE}
           style={width && height ? { width, height } : {}}
         />

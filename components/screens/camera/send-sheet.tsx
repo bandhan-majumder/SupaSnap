@@ -2,9 +2,11 @@ import AppBottomSheet, {
   BottomSheetMethods,
 } from "@/components/common/bottom-sheet";
 import { Colors } from "@/constants/theme";
-import { useConversations, useMessages } from "@/hooks/use-chats";
+import { useAuth } from "@/hooks/use-auth";
+import { useConversations } from "@/hooks/use-chats";
 import { useUpload } from "@/hooks/use-upload";
 import { getAvatarUrl, getDisplayName, getInitials } from "@/lib/utils";
+import { sendChatMessage } from "@/services/chat.service";
 import { ChatRoom } from "@/types/room";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -21,174 +23,100 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-export interface SendSheetRef {
-  open: (
-    fileUri: string,
-    isVideo: boolean,
-    userId: string,
-    mediaType: "video" | "image" | undefined,
-  ) => void;
+interface SendSheetProps {
+  fileUri: string;
+  mediaType: "video" | "image";
 }
 
-const SendSheet = React.forwardRef<SendSheetRef>((_, ref) => {
+const SendSheet = React.forwardRef<BottomSheetMethods, SendSheetProps>(function SendSheet(
+  { fileUri, mediaType },
+  ref,
+) {
   const bottomSheetRef = useRef<BottomSheetMethods>(null);
-
   const { t } = useTranslation();
+  const { user } = useAuth();
   const { conversations } = useConversations();
   const { uploadMediaAndReturnSignedUrl } = useUpload();
 
-  const [fileUri, setFileUri] = useState<string | null>(null);
-  const [isVideo, setIsVideo] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
   const [sendingId, setSendingId] = useState<string | null>(null);
-  const [mediaType, setMediaType] = useState<"video" | "image">();
+  const userId = user?.id;
 
   const colorScheme = useColorScheme();
   const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
 
   React.useImperativeHandle(ref, () => ({
-    open: (
-      uri: string,
-      video: boolean,
-      uid: string,
-      mediaType: "video" | "image" | undefined,
-    ) => {
-      setFileUri(uri);
-      setUserId(uid);
-      setIsVideo(video);
-      setMediaType(mediaType);
-      bottomSheetRef.current?.open();
-    },
-  }));
+    open: () => bottomSheetRef.current?.open(),
+    close: () => bottomSheetRef.current?.close(),
+  }), []);
 
-  const handleSend = async (
-    fileUriToSend: string,
-    conversationId: string,
-    sendMessageFn: (
-      url: string,
-      type: "text" | "media",
-      mediaType: "video" | "image" | undefined,
-    ) => Promise<boolean>,
-  ) => {
+  const handleSend = async (conversationId: string) => {
+    if (!fileUri || !userId || sendingId) return;
     setSendingId(conversationId);
 
-    const signedUrl = await uploadMediaAndReturnSignedUrl({
-      isVideo,
-      fileUri: fileUriToSend,
-    });
+    try {
+      const signedUrl = await uploadMediaAndReturnSignedUrl({ fileUri, isVideo: mediaType === "video" });
+      if (!signedUrl) {
+        Alert.alert(t("camera.failedToSend"));
+        return;
+      }
 
-    if (!signedUrl) {
-      setSendingId(null);
+      try {
+        await sendChatMessage({
+          room_id: conversationId,
+          sender_id: userId,
+          content: signedUrl,
+          type: "media",
+          media_type: mediaType,
+        });
+      } catch (error) {
+        console.warn("Unable to send chat media:", error);
+        Alert.alert(t("camera.failedToSendMessage"));
+        return;
+      }
+
+      bottomSheetRef.current?.close();
+      Alert.alert(t("camera.sent"));
+    } catch (error) {
+      console.warn("Unable to upload chat media:", error);
       Alert.alert(t("camera.failedToSend"));
-      return;
-    }
-
-    const message = await sendMessageFn(signedUrl, "media", mediaType);
-
-    if (!message) {
+    } finally {
       setSendingId(null);
-      Alert.alert(t("camera.failedToSendMessage"));
-      return;
     }
-
-    setSendingId(null);
-    bottomSheetRef.current?.close();
-    Alert.alert(t("camera.sent"));
   };
 
   const renderConversation = ({ item }: { item: ChatRoom }) => {
     if (!userId) return null;
 
+    const displayName = getDisplayName(item, userId);
+    const avatarUrl = getAvatarUrl(item, userId);
+    const isSending = sendingId === item.id;
+
     return (
-      <ConversationRow
-        item={item}
-        userId={userId}
-        isVideo={isVideo}
-        fileUri={fileUri}
-        theme={theme}
-        sendingId={sendingId}
-        onSend={handleSend}
-      />
+      <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        {avatarUrl ? (
+          <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+        ) : (
+          <View style={[styles.avatar, { backgroundColor: theme.supaPrimary }]}>
+            <Text style={styles.avatarText}>{getInitials(displayName)}</Text>
+          </View>
+        )}
+
+        <Text style={[styles.name, { color: theme.text }]}>{displayName}</Text>
+
+        <TouchableOpacity
+          style={styles.sendBtn}
+          onPress={() => handleSend(item.id)}
+          disabled={sendingId !== null}
+        >
+          {isSending ? (
+            <ActivityIndicator size="small" color="#1D1D1C" />
+          ) : (
+            <Ionicons name="send" size={18} color="#1D1D1C" />
+          )}
+        </TouchableOpacity>
+      </View>
     );
   };
-
-  const ConversationRow = React.memo(
-    ({
-      item,
-      userId,
-      isVideo,
-      fileUri,
-      theme,
-      sendingId,
-      onSend,
-    }: {
-      item: ChatRoom;
-      userId: string;
-      isVideo: boolean;
-      fileUri: string | null;
-      theme: typeof Colors.light;
-      sendingId: string | null;
-      onSend: (
-        fileUri: string,
-        conversationId: string,
-        sendMessageFn: (
-          url: string,
-          type: "text" | "media",
-          mediaType: "image" | "video" | undefined,
-        ) => Promise<boolean>,
-      ) => void;
-    }) => {
-      const displayName = getDisplayName(item, userId);
-      const avatarUrl = getAvatarUrl(item, userId);
-
-      const { sendMessage } = useMessages(item.id, userId);
-
-      const handleSendPress = () => {
-        if (!fileUri) return;
-        onSend(fileUri, item.id, sendMessage);
-      };
-
-      const isSending = sendingId === item.id;
-
-      return (
-        <View
-          style={[
-            styles.row,
-            {
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          {avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={styles.avatar} />
-          ) : (
-            <View
-              style={[styles.avatar, { backgroundColor: theme.supaPrimary }]}
-            >
-              <Text style={styles.avatarText}>{getInitials(displayName)}</Text>
-            </View>
-          )}
-
-          <Text style={[styles.name, { color: theme.text }]}>
-            {displayName}
-          </Text>
-
-          <TouchableOpacity
-            style={styles.sendBtn}
-            onPress={handleSendPress}
-            disabled={isSending}
-          >
-            {isSending ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Ionicons name="send" size={18} color="#fff" />
-            )}
-          </TouchableOpacity>
-        </View>
-      );
-    },
-  );
 
   return (
     <AppBottomSheet ref={bottomSheetRef} snapPoints={[250, 500]}>

@@ -8,7 +8,8 @@ import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 import IconButton from "../../common/icon-button";
-import SendSheet, { SendSheetRef } from "./send-sheet";
+import type { BottomSheetMethods } from "../../common/bottom-sheet";
+import SendSheet from "./send-sheet";
 
 interface PictureViewProps {
   picture: string;
@@ -23,15 +24,9 @@ export default function PictureView({
 }: PictureViewProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const sendSheetRef = useRef<SendSheetRef>(null);
+  const sendSheetRef = useRef<BottomSheetMethods>(null);
 
   if (!user?.id) return null;
-
-  const handleSendPress = () => {
-    if (user?.id) {
-      sendSheetRef.current?.open(picture, false, user.id, "image");
-    }
-  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -60,17 +55,17 @@ export default function PictureView({
         />
       </View>
 
-      <View style={StyleSheet.absoluteFillObject}>
+      <View style={StyleSheet.absoluteFill}>
         <Image
           source={{ uri: picture }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           contentFit="cover"
         />
         {activeFilter && activeFilter.overlayOpacity > 0 && (
           <View
             pointerEvents="none"
             style={[
-              StyleSheet.absoluteFillObject,
+              StyleSheet.absoluteFill,
               {
                 backgroundColor: activeFilter.overlayColor,
                 opacity: activeFilter.overlayOpacity,
@@ -80,11 +75,11 @@ export default function PictureView({
         )}
       </View>
 
-      <TouchableOpacity style={styles.sendButton} onPress={handleSendPress}>
-        <Ionicons name="send" size={20} color="#fff" />
+      <TouchableOpacity style={styles.sendButton} onPress={() => sendSheetRef.current?.open()}>
+        <Ionicons name="send" size={20} color="#1D1D1C" />
       </TouchableOpacity>
 
-      <SendSheet ref={sendSheetRef} />
+      <SendSheet ref={sendSheetRef} fileUri={picture} mediaType="image" />
     </View>
   );
 }

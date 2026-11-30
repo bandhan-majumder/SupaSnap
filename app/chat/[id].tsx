@@ -203,7 +203,7 @@ export default function ChatRoomScreen() {
     return {
       height: height.value,
     };
-  }, []);
+  });
 
   const otherUser = useMemo(() => {
     for (const m of messages) {
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   },
 
   playOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,

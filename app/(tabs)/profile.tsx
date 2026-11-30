@@ -51,7 +51,7 @@ export default function ProfileScreen() {
     return {
       height: height.value,
     };
-  }, []);
+  });
 
   const openEditModal = () => {
     setEditUsername(profile?.username || "");
@@ -123,9 +123,9 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     Alert.alert(t("profile.logout"), t("profile.areYouSureYouWantToLogout"), [
-      { text: "Cancel", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Logout",
+        text: t("profile.logout"),
         style: "destructive",
         onPress: async () => {
           await signOut();
@@ -154,7 +154,7 @@ export default function ProfileScreen() {
       edges={["top"]}
     >
       <ScrollView
-        showsVerticalScrollIndicator={false}
+        style={styles.scrollView}
         contentContainerStyle={styles.content}
       >
         <View style={styles.header}>
@@ -192,7 +192,7 @@ export default function ProfileScreen() {
             </Text>
           ) : (
             <TouchableOpacity onPress={handleProfileInfo}>
-              <Text style={[styles.email, { color: theme.tint }]}>
+              <Text style={[styles.email, { color: theme.accentText }]}>
                 {t("profile.setUpFullName")}
               </Text>
             </TouchableOpacity>
@@ -322,15 +322,23 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={20} color={theme.icon} />
           </TouchableOpacity>
         </View>
+      </ScrollView>
 
+      <View style={[styles.footer, { borderTopColor: theme.border }]}>
         <TouchableOpacity
-          style={[styles.logoutButton, { borderColor: "#f44336" }]}
+          accessibilityRole="button"
+          style={[
+            styles.logoutButton,
+            { backgroundColor: theme.dangerBackground, borderColor: theme.dangerText },
+          ]}
           onPress={handleLogout}
         >
-          <Ionicons name="log-out-outline" size={22} color="#f44336" />
-          <Text style={styles.logoutText}>{t("profile.logout")}</Text>
+          <Ionicons name="log-out-outline" size={22} color={theme.dangerText} />
+          <Text style={[styles.logoutText, { color: theme.dangerText }]}>
+            {t("profile.logout")}
+          </Text>
         </TouchableOpacity>
-      </ScrollView>
+      </View>
 
       <Modal
         visible={editModalVisible}
@@ -432,6 +440,14 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
   },
+  scrollView: {
+    flex: 1,
+  },
+  footer: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
   header: {
     alignItems: "center",
     paddingVertical: 30,
@@ -519,12 +535,10 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    marginTop: 20,
   },
   logoutText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#f44336",
     marginLeft: 8,
   },
   modalOverlay: {

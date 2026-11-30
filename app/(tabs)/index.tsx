@@ -36,8 +36,12 @@ export default function HomeScreen() {
   const pinchGesture = usePinchZoom(cameraZoom, setCameraZoom);
 
   async function handleTakePicture() {
-    const response = await cameraRef.current?.takePictureAsync({});
-    setPicture(response!.uri);
+    try {
+      const response = await cameraRef.current?.takePictureAsync({});
+      if (response?.uri) setPicture(response.uri);
+    } catch (error) {
+      console.warn("Unable to take photo:", error);
+    }
   }
 
   const toggleRecord = React.useCallback(async () => {
@@ -45,9 +49,18 @@ export default function HomeScreen() {
       cameraRef.current?.stopRecording();
       setIsRecording(false);
     } else {
+      const camera = cameraRef.current;
+      if (!camera) return;
+
       setIsRecording(true);
-      const response = await cameraRef.current?.recordAsync({});
-      setVideo(response!.uri);
+      try {
+        const response = await camera.recordAsync({});
+        if (response?.uri) setVideo(response.uri);
+      } catch (error) {
+        console.warn("Unable to record video:", error);
+      } finally {
+        setIsRecording(false);
+      }
     }
   }, [isRecording]);
 

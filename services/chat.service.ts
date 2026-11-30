@@ -1,7 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { Message } from "@/types/message";
 import { RoomParticipantJoin, RoomRow } from "@/types/type";
-export { fetchAllProfiles, fetchProfileByUsername } from "./profile.service"; 
 
 export const fetchRoomsForUser = async (userId: string): Promise<RoomRow[]> => {
   const { data, error } = await supabase
@@ -44,62 +43,12 @@ export const fetchLastMessageForRoom = async (
   return (data as Message | null) ?? null;
 };
 
-export const createRoom = async () => {
-  const { data, error } = await supabase
-    .from("chat_rooms")
-    .insert({ status: "active" })
-    .select()
-    .single();
-
-  if (error || !data) throw error;
+export const startDirectChat = async (participantId: string): Promise<string> => {
+  const { data, error } = await supabase.rpc("start_direct_chat", {
+    p_participant_id: participantId,
+  });
+  if (error) throw error;
   return data;
-};
-
-export const touchRoom = async (roomId: string): Promise<void> => {
-  const { error } = await supabase
-    .from("chat_rooms")
-    .update({ updated_at: new Date().toISOString() })
-    .eq("id", roomId);
-
-  if (error) throw error;
-};
-
-export const addParticipants = async (
-  roomId: string,
-  userIds: string[],
-): Promise<void> => {
-  const rows = userIds.map((id) => ({ room_id: roomId, profile_id: id }));
-  const { error } = await supabase.from("chat_room_participants").insert(rows);
-  if (error) throw error;
-};
-
-export const fetchRoomIdsForUser = async (userId: string): Promise<string[]> => {
-  const { data, error } = await supabase
-    .from("chat_room_participants")
-    .select("room_id")
-    .eq("profile_id", userId);
-
-  if (error) throw error;
-  return (data ?? []).map((r) => r.room_id);
-};
-
-export const findSharedRoom = async (
-  userAId: string,
-  userBId: string,
-): Promise<string | null> => {
-  const roomIds = await fetchRoomIdsForUser(userAId);
-  if (!roomIds.length) return null;
-
-  const { data, error } = await supabase
-    .from("chat_room_participants")
-    .select("room_id")
-    .eq("profile_id", userBId)
-    .in("room_id", roomIds)
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data?.room_id ?? null;
 };
 
 export const fetchMessages = async (roomId: string): Promise<Message[]> => {
@@ -127,7 +76,7 @@ export const fetchMessageById = async (id: string): Promise<Message | null> => {
   return data ?? null;
 };
 
-export const insertMessage = async (payload: {
+export const sendChatMessage = async (payload: {
   room_id: string;
   sender_id: string;
   type: 'text' | 'media' | null;
@@ -136,4 +85,11 @@ export const insertMessage = async (payload: {
 }): Promise<void> => {
   const { error } = await supabase.from("messages").insert(payload);
   if (error) throw error;
+
+  const { error: updateError } = await supabase
+    .from("chat_rooms")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", payload.room_id);
+
+  if (updateError) console.warn("Unable to update chat activity:", updateError);
 };

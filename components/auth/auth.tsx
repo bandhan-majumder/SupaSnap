@@ -1,6 +1,4 @@
-import { Colors } from "@/constants/theme";
 import { useAuth } from "@/hooks/use-auth";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -19,6 +17,10 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
+const textColor = "#F7F4EE";
+const mutedTextColor = "#C0BCB3";
+const accentColor = "#F6C15A";
+
 export default function Auth() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -28,9 +30,6 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { user, signIn, signUp } = useAuth();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-  const theme = isDark ? Colors.dark : Colors.light;
 
   useEffect(() => {
     if (user) {
@@ -72,48 +71,39 @@ export default function Auth() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <Text style={[styles.subtitle, { color: theme.icon }]}>
+        <View style={styles.form}>
+          <Text accessibilityRole="header" style={styles.title}>
             {isLogin ? t("auth.welcomeBack") : t("auth.createAnAccount")}
           </Text>
-        </View>
 
-        <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.label }]}>{t("auth.email")}</Text>
+            <Text style={styles.label}>{t("auth.email")}</Text>
             <TextInput
-              style={[
-                styles.input,
-                {
-                  color: isDark ? "#fff" : "#111",
-                  borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)",
-                },
-              ]}
+              accessibilityLabel={t("auth.email")}
+              style={[styles.field, styles.inputText]}
               placeholder={t("auth.enterYourEmail")}
-              placeholderTextColor={isDark ? "#555" : "#aaa"}
+              placeholderTextColor={mutedTextColor}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
               autoCorrect={false}
-              keyboardAppearance={isDark ? "dark" : "light"}
+              keyboardAppearance="dark"
             />
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.label }]}>{t("auth.password")}</Text>
-            <View style={[
-              styles.passwordWrapper,
-              { borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)" }
-            ]}>
+            <Text style={styles.label}>{t("auth.password")}</Text>
+            <View style={[styles.field, styles.passwordWrapper]}>
               <TextInput
-                style={[styles.passwordInput, { color: isDark ? "#fff" : "#111" }]}
+                accessibilityLabel={t("auth.password")}
+                style={[styles.inputText, styles.passwordInput]}
                 placeholder={t("auth.enterYourPassword")}
-                placeholderTextColor={isDark ? "#555" : "#aaa"}
+                placeholderTextColor={mutedTextColor}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                keyboardAppearance={isDark ? "dark" : "light"}
+                keyboardAppearance="dark"
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -122,15 +112,17 @@ export default function Auth() {
                 activeOpacity={0.7}
                 style={styles.eyeButton}
               >
-                <Text style={[styles.eyeText, { color: isDark ? "#666" : "#aaa" }]}>
-                  {showPassword ? <Ionicons name="eye" /> : <Ionicons name="eye-off" />}
-                </Text>
+                <Ionicons
+                  name={showPassword ? "eye" : "eye-off"}
+                  size={21}
+                  color={mutedTextColor}
+                />
               </TouchableOpacity>
             </View>
           </View>
 
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: '#F6C15A' }]}
+            style={styles.button}
             onPress={handleAuth}
             disabled={loading}
             activeOpacity={0.85}
@@ -149,7 +141,7 @@ export default function Auth() {
             onPress={() => setIsLogin(!isLogin)}
             activeOpacity={0.7}
           >
-            <Text style={[styles.switchText, { color: theme.text }]}>
+            <Text style={styles.switchText}>
               {isLogin ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
               <Text style={styles.switchBold}>
                 {isLogin ? t("auth.signUp") : t("auth.signIn")}
@@ -169,58 +161,62 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 40,
-  },
-  header: {
     alignItems: "center",
-    marginBottom: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 32,
   },
-  subtitle: {
-    fontSize: 16,
+  title: {
+    color: textColor,
+    fontSize: 28,
+    fontWeight: "700",
   },
   form: {
+    width: "100%",
+    maxWidth: 440,
     gap: 20,
   },
   inputGroup: {
     gap: 8,
   },
   label: {
-    fontSize: 13,
-    fontWeight: "500",
-    marginLeft: 2,
+    color: textColor,
+    fontSize: 15,
+    fontWeight: "600",
   },
-  input: {
+  field: {
+    minHeight: 54,
+    backgroundColor: "#2B2A28",
+    borderColor: "#7D776E",
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 15,
+  },
+  inputText: {
+    color: textColor,
+    paddingVertical: 12,
+    fontSize: 16,
   },
   passwordWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingRight: 4,
   },
   passwordInput: {
     flex: 1,
-    paddingVertical: 10,
-    fontSize: 15,
   },
   eyeButton: {
-    paddingLeft: 10,
-    paddingVertical: 10,
-  },
-  eyeText: {
-    fontSize: 13,
-    fontWeight: "500",
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
   },
   button: {
+    backgroundColor: accentColor,
+    minHeight: 54,
     borderRadius: 30,
     paddingVertical: 12,
     alignItems: "center",
+    justifyContent: "center",
     marginTop: 4,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
@@ -238,9 +234,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   switchText: {
-    fontSize: 14,
+    color: mutedTextColor,
+    fontSize: 15,
+    textAlign: "center",
   },
   switchBold: {
+    color: accentColor,
     fontWeight: "bold",
   },
 });

@@ -25,10 +25,9 @@ interface PermissionTileProps {
 function PermissionTile({ icon, label, granted, onRequest, isDark }: PermissionTileProps) {
   const isGranted = granted === true;
   const isPending = granted === undefined;
+  const theme = isDark ? Colors.dark : Colors.light;
 
-  const iconColor = isGranted
-    ? "#F6C15A"
-    : isDark ? "#3a3a3a" : "#c8cdd8";
+  const tileColor = isGranted ? theme.accentText : theme.secondaryText;
 
   const tileBackground = isDark ? "#1a1a1a" : "#eef0f5";
 
@@ -40,11 +39,11 @@ function PermissionTile({ icon, label, granted, onRequest, isDark }: PermissionT
       activeOpacity={0.7}
     >
       {isPending ? (
-        <ActivityIndicator size="small" color={isDark ? "#3a3a3a" : "#c8cdd8"} />
+        <ActivityIndicator size="small" color={tileColor} />
       ) : (
-        <Ionicons name={icon} size={28} color={iconColor} />
+        <Ionicons name={icon} size={28} color={tileColor} />
       )}
-      <Text style={[styles.tileLabel, { color: isGranted ? "#F6C15A" : isDark ? "#3a3a3a" : "#b0b5c0" }]}>
+      <Text style={[styles.tileLabel, { color: tileColor }]}>
         {label}
       </Text>
     </TouchableOpacity>
@@ -114,13 +113,13 @@ export default function PermissionsScreen({
       <View style={styles.inner}>
 
         <View style={styles.top}>
-          <Text style={[styles.greeting, { color: isDark ? "#444" : "#bbb" }]}>
+          <Text style={[styles.greeting, { color: theme.secondaryText }]}>
             Hey, {username}
           </Text>
           <Text style={[styles.heading, { color: theme.text }]}>
             One last step
           </Text>
-          <Text style={[styles.subheading, { color: isDark ? "#555" : "#bbb" }]}>
+          <Text style={[styles.subheading, { color: theme.secondaryText }]}>
             Tap each icon below to grant access,{"\n"}or allow all at once.
           </Text>
         </View>

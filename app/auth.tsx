@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   absolute: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   linkText: {
     textDecorationLine: "underline",
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   splashOverlay: {
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(0,0,0,0.60)",
   },
   splashInner: {
     flex: 1,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   splashSubtitle: {
-    color: "rgba(255,255,255,0.55)",
+    color: "rgba(255,255,255,0.92)",
     fontSize: 15,
     lineHeight: 22,
   },
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   splashFooter: {
-    color: "rgba(255,255,255,0.35)",
+    color: "rgba(255,255,255,0.92)",
     fontSize: 11,
     textAlign: "center",
   },

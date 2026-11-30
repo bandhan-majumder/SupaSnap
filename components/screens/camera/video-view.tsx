@@ -1,7 +1,6 @@
 import IconButton from "@/components/common/icon-button";
-import SendSheet, {
-  SendSheetRef,
-} from "@/components/screens/camera/send-sheet";
+import type { BottomSheetMethods } from "@/components/common/bottom-sheet";
+import SendSheet from "@/components/screens/camera/send-sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { Ionicons } from "@expo/vector-icons";
 import { saveToLibraryAsync } from "expo-media-library";
@@ -23,12 +22,11 @@ export default function VideoViewComponent({
   const { user } = useAuth();
   const videViewRef = React.useRef<VideoView>(null);
   const [isPlaying, setIsPlaying] = React.useState(true);
-  const sendSheetRef = useRef<SendSheetRef>(null);
-  const [isMuted, setIsMuted] = React.useState<boolean>(false);
+  const sendSheetRef = useRef<BottomSheetMethods>(null);
 
   const handleSendPress = () => {
     if (user?.id) {
-      sendSheetRef.current?.open(video, true, user.id, "video");
+      sendSheetRef.current?.open();
     }
   };
 
@@ -102,10 +100,10 @@ export default function VideoViewComponent({
         }}
       />
       <TouchableOpacity style={styles.sendButton} onPress={handleSendPress}>
-        <Ionicons name="send" size={20} color="#fff" />
+        <Ionicons name="send" size={20} color="#1D1D1C" />
       </TouchableOpacity>
 
-      <SendSheet ref={sendSheetRef} />
+      <SendSheet ref={sendSheetRef} fileUri={video} mediaType="video" />
     </View>
   );
 }

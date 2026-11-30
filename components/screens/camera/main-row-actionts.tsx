@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useEffect, useState } from "react";
 import { Image } from "expo-image";
-import { Asset, getAssetsAsync } from "expo-media-library";
+import { Asset, getAssetsAsync, getPermissionsAsync } from "expo-media-library";
 import FilterThumbnail from "@/components/filter-thumbnail";
 import { FILTER_PRESETS, FilterPreset } from "@/constants/filters";
 import React from "react";
@@ -49,12 +49,23 @@ export default function MainRowAction({
   }, [cameraMode]);
 
   async function getAlbums() {
-    const albumAsset = await getAssetsAsync({
-      mediaType: "photo",
-      sortBy: "creationTime",
-      first: 4,
-    });
-    setAssets(albumAsset.assets);
+    try {
+      const permission = await getPermissionsAsync();
+      if (!permission.granted) {
+        setAssets([]);
+        return;
+      }
+
+      const albumAsset = await getAssetsAsync({
+        mediaType: "photo",
+        sortBy: "creationTime",
+        first: 4,
+      });
+      setAssets(albumAsset.assets);
+    } catch (error) {
+      console.warn("Unable to load recent photos:", error);
+      setAssets([]);
+    }
   }
 
   const androidIconName: React.ComponentProps<typeof Ionicons>["name"] =

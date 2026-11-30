@@ -4,7 +4,7 @@ import AppBottomSheet, {
 import UserPickerSheet from "@/components/screens/chats/user-picker-sheet";
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/hooks/use-auth";
-import { useConversations, useProfiles } from "@/hooks/use-chats";
+import { useConversations } from "@/hooks/use-chats";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import {
   formatTime,
@@ -12,16 +12,18 @@ import {
   getDisplayName,
   getInitials,
 } from "@/lib/utils";
+import { fetchProfileByUsername } from "@/services/profile.service";
 import { Profile } from "@/types/profile";
 import { ChatRoom } from "@/types/room";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useRouter } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Image,
+  Keyboard,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -43,51 +45,45 @@ export default function ChatListScreen() {
     conversations,
     loading: convLoading,
     startConversation,
-    refetch,
   } = useConversations();
-
-  useFocusEffect(
-    useCallback(() => {
-      refetch();
-    }, [refetch]),
-  );
-
-  const { loading: profilesLoading, searchByUsername } = useProfiles();
 
   const [searchUserName, setSearchUserName] = useState("");
   const [searchResult, setSearchResult] = useState<Profile | null | "not_found">(null);
   const [searching, setSearching] = useState(false);
+  const [startingChat, setStartingChat] = useState(false);
 
   const bottomSheetRef = useRef<BottomSheetMethods>(null);
 
-  const handleSearch = async () => {
-    if (!searchUserName.trim()) return;
+  const handleSearch = useCallback(async () => {
+    const username = searchUserName.trim();
+    if (!username) return;
     setSearching(true);
-    const result = await searchByUsername(searchUserName.trim());
+    const result = await fetchProfileByUsername(username);
     setSearchResult(result ?? "not_found");
     setSearching(false);
-  };
+  }, [searchUserName]);
 
   const handleStartChat = async () => {
-    if (
-      !searchResult ||
-      searchResult === "not_found" ||
-      searchResult.id === currentUserId
-    ) {
+    if (startingChat || !searchResult || searchResult === "not_found") return;
+    if (searchResult.id === currentUserId) {
       Alert.alert(t("common.error"), t("chats.cannotStartChatWithYourself"));
       return;
     }
 
+    Keyboard.dismiss();
+    setStartingChat(true);
     const conversationId = await startConversation(searchResult.id);
+    setStartingChat(false);
 
-    if (conversationId) {
-      router.push(`/chat/${conversationId}`);
-    } else {
+    if (!conversationId) {
       Alert.alert(t("common.error"), t("chats.failedToStartConversation"));
+      return;
     }
 
+    bottomSheetRef.current?.close();
     setSearchUserName("");
     setSearchResult(null);
+    router.push(`/chat/${conversationId}`);
   };
 
   const renderConversation = ({ item }: { item: ChatRoom }) => {
@@ -186,13 +182,13 @@ export default function ChatListScreen() {
           ]}
           onPress={() => bottomSheetRef.current?.open()}
         >
-          <Ionicons name="person-add" size={20} color={theme.tint} />
+          <Ionicons name="person-add" size={20} color={theme.accentText} />
         </TouchableOpacity>
       </View>
 
       <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-      {convLoading || profilesLoading ? (
+      {convLoading ? (
         <ActivityIndicator
           size="large"
           color={theme.tint}
@@ -211,11 +207,11 @@ export default function ChatListScreen() {
       <AppBottomSheet ref={bottomSheetRef} snapPoints={[200, 500]}>
         <UserPickerSheet
           theme={theme}
-          colorScheme={colorScheme}
           searchUserName={searchUserName}
           setSearchUserName={setSearchUserName}
           handleSearch={handleSearch}
           searching={searching}
+          startingChat={startingChat}
           searchResult={searchResult}
           handleStartChat={handleStartChat}
           getInitials={getInitials}
